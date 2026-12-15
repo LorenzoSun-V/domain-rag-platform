@@ -1,0 +1,14 @@
+# CPU-only dependencies for the unit tests on GitHub Actions; versions follow requirements.txt.
+# No torch: a module that needs torch at import time makes the tests fail, which is intended.
+# opencv-python-headless is the same cv2 without the GUI libraries that CI runners lack.
+numpy==2.2.6
+opencv-python-headless==4.11.0.86
+pillow==12.3.0
+pyyaml==6.0.4
+# Web platform: the API tests run through FastAPI's TestClient, which needs httpx.
+fastapi==0.162.5
+starlette==1.7.0
+pydantic==2.14.4
+python-multipart==0.0.32
+tokenizers==0.20.3
+httpx==0.29.0

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>任务详情 · 工业缺陷图生成</title><link rel="stylesheet" href="/static/app.css?v=10"></head>
+<body>
+<main>
+  <a class="back" data-icon="arrow-left" href="/">返回任务中心</a>
+  <div class="page-heading">
+    <div class="row task-heading"><h1 id="title">任务详情</h1>
+      <button class="icon-button" id="rename" data-icon="pencil-line" aria-label="重命名任务" title="重命名任务" hidden></button>
+      <span id="status"></span>
+    </div>
+    <div id="actions" class="row"></div>
+  </div>
+  <div class="notice bad" id="load-error" role="alert" hidden>任务加载失败。<button class="text-button" id="retry">重新加载</button></div>
+  <div class="panel" id="summary">
+    <div id="job-progress" role="status">正在加载任务…</div>
+    <details id="settings"><summary>生成参数</summary><div class="kv"></div></details>
+  </div>
+  <section class="panel" id="result-panel" hidden>
+    <div class="row"><h2 class="grow" data-icon="images">生成结果</h2>
+      <button id="shortcuts" class="text-button small" data-icon="keyboard">复核快捷键</button></div>
+    <div class="row result-controls"><div class="tabs" id="tabs"></div><div id="review-actions" class="row"></div></div>
+    <div class="grid" id="results"></div>
+    <div class="empty" id="no-results" hidden></div>
+  </section>
+  <div class="panel hidden" id="failed-panel"><h2>生成失败的图片</h2><table><thead><tr><th>名称</th><th>原因</th></tr></thead>
+    <tbody id="failed"></tbody></table></div>
+  <section class="panel" id="export-panel" hidden><h2 data-icon="download">导出训练增量包</h2><div id="export"></div></section>
+</main>
+<script src="/static/common.js?v=10"></script>
+<script src="/static/job.js?v=10"></script>
+</body>
+</html>

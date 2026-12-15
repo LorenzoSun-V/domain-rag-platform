@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统管理 · 工业缺陷图生成</title><link rel="stylesheet" href="/static/app.css?v=10"></head>
+<body>
+<main>
+  <form class="panel hidden" id="login">
+    <div class="login-icon" data-icon="lock-keyhole"></div>
+    <h1>管理员登录</h1>
+    <p class="muted">管理模型服务、存储空间和缺陷类别</p>
+    <label class="field"><span>管理员密码</span><input type="password" id="password" autocomplete="current-password" placeholder="请输入密码" required></label>
+    <button type="submit" class="primary" id="login-go">登录</button>
+    <a href="/">返回任务中心</a>
+  </form>
+  <div id="admin" class="hidden">
+    <div class="page-heading"><h1>系统管理</h1><button id="logout">退出管理员</button></div>
+    <div id="disk-warning"></div>
+    <div class="section-nav" role="group" aria-label="管理分区">
+      <button data-section="runtime" data-icon="cpu">模型服务</button>
+      <button data-section="disk" data-icon="hard-drive">存储管理</button>
+      <button data-section="labels" data-icon="sliders-horizontal">类别与标签</button>
+    </div>
+    <section id="runtime">
+    <div class="panel">
+      <h2>服务状态</h2>
+      <div id="service"></div>
+    </div>
+    <div class="panel">
+      <div class="row"><h2 class="grow">显卡</h2>
+        <label class="small"><input type="checkbox" id="gpu-auto" checked> 每 10 秒刷新</label><button id="gpu-refresh">刷新</button></div>
+      <div id="gpus"></div>
+    </div>
+    <div class="panel">
+      <div class="row"><h2 class="grow">模型服务日志</h2><button id="log-refresh">刷新</button></div>
+      <pre id="log" class="log"></pre>
+    </div>
+    </section>
+    <section id="disk" hidden>
+    <div class="panel"><div class="row"><h2 class="grow">空间占用</h2><button id="storage-refresh" data-icon="refresh-cw">刷新</button></div><div id="storage"></div></div>
+    <div class="panel"><h2>按时间段清理任务数据</h2>
+      <p class="notice">清理将删除底图、缺陷块、生成图、标签和预览图，保留来源清单、任务记录和已导出的包。</p>
+      <div class="row"><label class="field">提交起始日期<input type="date" id="clean-start"></label>
+        <label class="field">提交结束日期<input type="date" id="clean-end"></label><button id="clean-list">列出任务</button></div>
+      <div id="clean"></div>
+    </div>
+    <div class="panel"><h2>未提交的上传</h2><div id="stale"></div></div>
+    </section>
+    <section id="labels" hidden>
+    <div class="panel"><h2>类别配置</h2><div id="categories"></div></div>
+    <div class="panel"><h2>预设类别-ID 映射表</h2><div id="tables"></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="table-name" placeholder="名称">
+        <textarea id="table-text" placeholder="Dirty&#10;Line（或 data.yaml 的 names）" style="width:320px;min-height:40px"></textarea>
+        <button id="table-add">添加</button></div></div>
+    <div class="panel"><h2>底库</h2><p>前往 <a href="/libraries">缺陷底库</a> 登记、重新扫描、停用或删除底库。</p></div>
+    </section>
+  </div>
+</main>
+<script src="/static/common.js?v=10"></script>
+<script src="/static/admin.js?v=10"></script>
+</body>
+</html>

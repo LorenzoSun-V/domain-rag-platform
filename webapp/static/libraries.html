@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>缺陷底库 · 工业缺陷图生成</title><link rel="stylesheet" href="/static/app.css?v=10"></head>
+<body>
+<main>
+  <div class="page-heading">
+    <h1>缺陷底库</h1>
+    <div class="row">
+      <a class="button" id="register-link" data-icon="server" href="#register" hidden>登记目录</a>
+      <a class="button primary" data-icon="plus" href="#upload">新增缺陷</a>
+    </div>
+  </div>
+  <section class="panel catalog">
+    <div class="toolbar">
+      <label class="search" data-icon="search"><input type="search" id="find" placeholder="搜索底库名称" aria-label="搜索底库名称"></label>
+      <select id="category" aria-label="按类别查看"><option value="">全部类别</option></select>
+      <span class="grow"></span><span id="total" class="muted small" role="status"></span>
+      <button class="icon-button" id="reload" data-icon="refresh-cw" aria-label="刷新底库" title="刷新底库"></button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>底库名称</th><th>来源</th><th>格式</th><th>状态</th><th>缺陷数量</th><th>扫描时间</th><th>操作</th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+    <div class="empty" id="no-libraries" role="status">正在加载底库…</div>
+  </section>
+
+  <div class="panel" id="upload">
+    <h2 data-icon="image">新增缺陷</h2>
+    <p class="muted small">上传一批图片和标注（多选或 ZIP），或直接读服务器上的目录。先校验整批，看过报告再决定导入，服务器上的原目录不会被改动。</p>
+    <div class="row">
+      <label class="field"><span>来源</span><select id="imp-source"><option value="local">本地文件</option><option value="server">服务器路径</option></select></label>
+      <label class="field"><span>格式</span><select id="imp-format"><option value="labelme">LabelMe polygon</option><option value="yolo">YOLO 分割</option></select></label>
+      <label class="field"><span>导入范围</span><select id="imp-scope"><option value="one">只导入一个类别</option><option value="all">所有标签，各自作为类别</option></select></label>
+      <label class="field scope-one"><span>归属类别</span><input type="text" id="imp-category" list="category-list" placeholder="选择或输入类别"></label>
+      <label class="field"><span>放入上传底库</span><select id="imp-library"></select></label>
+      <label class="field" id="imp-new-wrap"><span>新底库名称</span><input type="text" id="imp-new" maxlength="32" placeholder="字母、数字、_ 或 -"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="field yolo-only scope-one"><span>归属类别的 class id（附带 classes.txt 时可不填）</span><input type="number" id="imp-class-id" min="0"></label>
+      <label class="field labelme-only grow"><span>标签别名 <small>选填</small></span><input type="text" id="imp-aliases" placeholder="例如 脏污=Dirty, dirty=Dirty"></label>
+    </div>
+    <p class="muted small scope-all hidden">每个标签名就是一个类别，平台里还没有的类别会按默认配置新建。YOLO 需要附带 classes.txt 或 data.yaml；LabelMe 的标签可以用别名改名。</p>
+    <div class="row source-server hidden" style="margin-top:10px">
+      <label class="field grow"><span>服务器上的目录（绝对路径，里面的子目录也会读）</span><input type="text" id="imp-path" placeholder="/data01/.../raw_data" spellcheck="false"></label>
+    </div>
+    <div class="dropzone source-local" id="imp-drop" data-icon="cloud-upload">
+      <div>拖入图片和标注，或 <button class="text-button" id="imp-choose">选择文件</button></div>
+      <input type="file" id="imp-files" multiple hidden>
+      <span id="imp-picked" role="status" class="small">支持多选或 ZIP 压缩包</span>
+    </div>
+    <div class="import-error hidden" id="imp-error" role="alert"></div>
+    <div class="dialog-actions"><span id="imp-status" role="status" class="small muted"></span><button class="primary" id="imp-go" data-icon="upload"><span id="imp-go-label">上传并校验</span></button></div>
+    <datalist id="category-list"></datalist>
+  </div>
+
+  <div class="panel hidden" id="register">
+    <h2 data-icon="server">登记服务器目录（原地引用，不复制）</h2>
+    <p class="muted small">把服务器上长期使用的数据集原地登记成底库：不复制文件，不占平台空间，原目录更新后点「重新扫描」即可同步。适合大的、整理好的数据集。临时导入一批标注、想先看逐条校验报告的，用上方「新增缺陷」里的「服务器路径」，会把通过的部分复制一份到上传底库。</p>
+    <div class="row">
+      <label class="field"><span>名称</span><input type="text" id="reg-name" maxlength="32"></label>
+      <label class="field grow"><span>路径（必须在允许读取的根目录下）</span><input type="text" id="reg-root"></label>
+      <label class="field"><span>格式</span><select id="reg-format"><option value="yolo">YOLO 分割</option><option value="labelme">LabelMe</option></select></label>
+      <label class="field"><span>子目录（逗号分隔，空 = 全部）</span><input type="text" id="reg-subdirs" placeholder="train"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="field grow"><span>类别表（YOLO 目录里没有 classes.txt 或 data.yaml 时必填）</span><textarea id="reg-table" placeholder="Dirty&#10;Line"></textarea></label>
+      <label class="field"><span>LabelMe label 别名</span><input type="text" id="reg-aliases"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="grow"></span><button class="primary" id="reg-go">登记并扫描</button></div>
+  </div>
+</main>
+<script src="/static/common.js?v=10"></script>
+<script src="/static/libraries.js?v=10"></script>
+</body>
+</html>

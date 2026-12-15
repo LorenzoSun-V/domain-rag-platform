@@ -1,0 +1,29 @@
+{
+  "data_root": "/path/to/platform/data",
+  "db_path": "/home/<服务账号>/.local/share/defectgen/platform.db",
+  "export_root": "/path/to/platform/exports",
+  "read_roots": [
+    "/path/to/datasets"
+  ],
+  "admin_password_file": "/home/<服务账号>/.config/defectgen/admin_password",
+  "port": 28765,
+  "model_dir": "/path/to/models/FLUX.1-Fill-dev",
+  "builtin_libraries": [
+    {
+      "name": "Sample_Surface",
+      "root": "/path/to/datasets/sample_surface/yolo",
+      "format": "yolo",
+      "subdirs": [
+        "train"
+      ]
+    }
+  ],
+  "start_threshold_gb": 31,
+  "start_timeout": 300,
+  "kill_after": 30,
+  "heartbeat_timeout": 30,
+  "stuck_seconds": 300,
+  "idle_stop_minutes": 0,
+  "disk_warn_gb": 50,
+  "worker_args": []
+}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导入报告 · 工业缺陷图生成</title><link rel="stylesheet" href="/static/app.css?v=10"></head>
+<body>
+<main>
+  <a class="back" data-icon="arrow-left" href="/libraries">返回缺陷底库</a>
+  <div class="page-heading"><h1 id="title">导入报告</h1></div>
+  <div class="panel" id="summary"></div>
+  <div class="panel"><div class="row"><h2 class="grow">问题</h2><span id="levels" class="tabs"></span></div>
+    <div class="table-wrap"><table><thead><tr><th>级别</th><th>文件</th><th>位置</th><th>原因</th></tr></thead><tbody id="problems"></tbody></table></div>
+    <p class="empty" id="no-problems" hidden>校验通过，没有发现问题</p></div>
+</main>
+<script src="/static/common.js?v=10"></script>
+<script src="/static/import.js?v=10"></script>
+</body>
+</html>

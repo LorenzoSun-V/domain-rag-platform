@@ -1,0 +1,22 @@
+# Versions in the `drag` conda environment (M1 and M2, 2026-12-09).
+torch==2.7.0
+diffusers==0.33.1
+transformers==4.46.3
+accelerate==1.0.1
+sentencepiece==0.2.0
+protobuf==5.29.4
+safetensors==0.8.0
+opencv-python==4.11.0.86
+numpy==2.2.6
+pillow==12.3.0
+pyyaml==6.0.4
+# Web platform (M2). The web service never imports torch; these are the newest releases that still run on Python 3.10.
+fastapi==0.162.5
+starlette==1.7.0
+pydantic==2.14.4
+uvicorn==0.54.0
+python-multipart==0.0.32
+# M4: T5 token counts under the prompt boxes (F-B-8), read from the model's tokenizer.json without torch.
+tokenizers==0.20.3
+# Only the API tests use httpx (FastAPI TestClient).
+httpx==0.29.0

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Platform data never belongs in the repository (PRD 7.1): weights, task data, databases, secrets.
+/data/
+/runs/
+*.db
+*.db-wal
+*.db-shm
+*.safetensors
+*.partial/
+admin_password*
+.env
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local development notes, benchmarks and scratch files
+.cowork/
+tools/m1/
+.claude/
+.codex/
+.gemini/
+*.log

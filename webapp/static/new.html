@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建任务 · 工业缺陷图生成</title><link rel="stylesheet" href="/static/app.css?v=10"></head>
+<body>
+<main class="create-page">
+  <div class="page-heading"><h1>新建任务</h1>
+    <div class="row"><span id="draft-status" class="muted small" role="status"></span>
+      <button id="reset-fields" class="text-button small" hidden>重置参数</button>
+      <a class="back" data-icon="arrow-left" href="/">返回任务中心</a></div>
+  </div>
+  <div class="notice info" id="copy-info" hidden></div>
+  <div class="create-layout">
+  <div class="form-sections">
+  <section class="panel">
+    <h2><span class="step">1</span>任务信息</h2>
+    <div class="form-pair">
+      <label class="field"><span>任务名称</span>
+        <input type="text" id="name" maxlength="64" placeholder="留空将按类别、方案和时间命名"></label>
+      <label class="field"><span>提交人 <small>选填</small></span>
+        <input type="text" id="submitter" maxlength="64" placeholder="仅用于显示和搜索"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">2</span>生成方案</h2>
+    <div class="methods">
+      <label data-icon="layers"><span><strong>贴图融合 · 方案 A</strong>
+        <small>贴入真实缺陷并融合边缘，沿用原始轮廓。</small></span><input type="radio" name="method" value="A" checked></label>
+      <label data-icon="wand-sparkles"><span><strong>提示词生成 · 方案 B</strong>
+        <small>按英文描述生成，耗时约为 A 的 6～8 倍，需复核。</small></span><input type="radio" name="method" value="B"></label>
+    </div>
+    <div class="row mix-selector" id="mix-selector" hidden>
+      <label for="mix-mode">类别组合</label>
+      <select id="mix-mode">
+        <option value="single">单一类别</option>
+        <option value="fixed">多类别 · 固定组合</option>
+        <option value="weighted">多类别 · 按权重随机</option>
+      </select>
+      <span id="mix-hint" class="small muted"></span>
+    </div>
+    <div id="mix-panel" hidden>
+      <div class="row library-heading">
+        <h3 class="grow">选择缺陷类别 <small>至少两类</small></h3>
+        <a href="/libraries#upload" target="_blank" rel="noopener" class="small">新增缺陷</a>
+        <button class="text-button small" id="mix-reload" data-icon="refresh-cw">刷新底库</button>
+      </div>
+      <div class="row" id="mix-options" tabindex="-1" role="group" aria-label="可用缺陷类别"></div>
+      <div class="row" id="mix-custom" hidden>
+        <input type="text" id="mix-name" maxlength="32" placeholder="输入其他类别" aria-label="自定义混合类别">
+        <button id="mix-add" data-icon="plus">添加类别</button>
+        <small>支持无底库生成。请为每类填写不同的英文外观描述。</small>
+      </div>
+      <div id="mix-rows"></div>
+      <p class="small" id="mix-totals" role="status"></p>
+      <p class="small muted" id="mix-guide"></p>
+    </div>
+    <div id="single-controls">
+    <h3>缺陷类别</h3>
+    <div class="row">
+      <div class="row" id="quick"></div>
+      <input type="text" id="category" list="category-list" maxlength="32" placeholder="输入其他类别" aria-label="缺陷类别" aria-describedby="category-note">
+      <datalist id="category-list"></datalist>
+    </div>
+    <p class="muted small" id="category-note"></p>
+    <div class="row library-heading">
+      <h3 class="grow">参考底库 <small id="library-hint"></small></h3>
+      <a id="add-library" href="/libraries#upload" target="_blank" rel="noopener" class="small">新增缺陷</a>
+      <button class="text-button small" id="reload-library" data-icon="refresh-cw">刷新底库</button>
+    </div>
+    <div id="libraries" class="row" tabindex="-1"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">3</span>合成底图</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="field"><span>来源</span><select id="bg-source"><option value="local">本地文件</option><option value="server">服务器路径</option></select></label>
+      <label class="field grow bg-server hidden"><span>服务器上的目录（绝对路径，子目录里的图片也会读；只复制，不改原目录）</span><input type="text" id="bg-path" placeholder="/data01/.../images" spellcheck="false"></label>
+      <button class="primary bg-server hidden" id="bg-read" data-icon="upload" style="align-self:flex-end">读取底图</button>
+    </div>
+    <div class="import-error hidden" id="bg-error" role="alert"></div>
+    <p class="small muted bg-server hidden">目录中的图片与已有合规底图合计最多 200 张。超过上限时，请选择更小的子目录。</p>
+    <div class="dropzone bg-local" id="drop" data-icon="cloud-upload">
+      <div>拖入图片或 ZIP 文件，或 <button class="text-button" id="choose-files">选择文件</button></div>
+      <input type="file" id="files" multiple hidden accept=".bmp,.png,.jpg,.jpeg,.tif,.tiff,.webp,.zip">
+      <div class="small">每边 256～8000 px，单个文件不超过 300 MB，每个任务最多 200 张</div>
+      <div class="small" id="upload-state" role="status"></div>
+    </div>
+    <p class="small muted">请使用无缺陷的底图，图中已有的缺陷不会被标注。</p>
+    <div class="row" id="bg-tools" hidden><span id="bg-count" class="muted grow"></span>
+      <button id="clear-bad">移除不合规图片</button><button id="clear-all" class="danger">全部移除</button></div>
+    <div class="grid" id="backgrounds"></div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">4</span>生成参数</h2>
+    <div class="row count-controls">
+      <label class="field"><span>每张底图生成量（1～10 张）</span><input type="number" id="repeats" min="1" max="10" value="1"></label>
+      <label class="field" id="count-control"><span>单图缺陷数</span>
+        <select id="count-mode"><option value="fixed">固定数量</option><option value="random">逐张随机</option></select>
+      </label>
+      <label class="field" id="fixed-count"><span>数量（1～5 个）</span>
+        <input type="number" id="per_image" min="1" max="5" value="1" required>
+      </label>
+      <div id="random-count" hidden>
+        <span class="small">可选数量（至少选两项）</span>
+        <div class="row" id="count-options" role="group" aria-label="随机缺陷数量">
+          <label><input type="checkbox" value="1" checked>1</label>
+          <label><input type="checkbox" value="2" checked>2</label>
+          <label><input type="checkbox" value="3" checked>3</label>
+          <label><input type="checkbox" value="4">4</label>
+          <label><input type="checkbox" value="5">5</label>
+        </div>
+      </div>
+    </div>
+    <p id="random-hint" class="small muted" hidden>每张生成图独立等概率抽取一次，同一张底图的多次生成也可以不同。确认时可查看数量分布。</p>
+
+    <div class="row" id="size-control" style="margin-top:12px">
+      <label class="field"><span id="size-label">缺陷最长边 px（只从底库挑这个范围内的缺陷）</span><span class="row">
+        <input type="number" id="size-low" min="1" max="8000" step="1"> ～
+        <input type="number" id="size-high" min="1" max="8000" step="1"></span></label>
+    </div>
+    <div id="params-a">
+      <div class="row" style="margin-top:12px">
+        <label class="field"><span>缩放范围（0.5～2.0）</span><span class="row">
+          <input type="number" id="scale-low" step="0.1" min="0.5" max="2" value="1.0"> ～
+          <input type="number" id="scale-high" step="0.1" min="0.5" max="2" value="1.0"></span></label>
+        <label class="field"><span>旋转</span><select id="rotation"><option value="none">不旋转</option>
+          <option value="any">随机 0～360°</option><option value="right">随机 0°/90°/180°/270°</option></select></label>
+      </div>
+      <div id="single-prompt">
+      <label class="field" style="margin-top:12px"><span>边缘融合提示词（英文）</span>
+        <textarea id="a-prompt"></textarea></label>
+      <div id="a-check"></div>
+      <div class="muted small">这段提示词只影响缺陷边缘的融合，不改变缺陷本身的形状和颜色。</div>
+      </div>
+    </div>
+
+    <div id="params-b" class="hidden">
+      <label class="field" style="margin-top:12px"><span>缺陷提示词（英文，每行一条，按缺陷轮流使用）</span>
+        <textarea id="b-prompts" style="min-height:90px"></textarea></label>
+      <div id="geometry"></div>
+      <div class="row" style="margin-top:8px">
+        <span class="muted">取值范围（可选，每个缺陷随机取值；设了范围的项，提示词里就不要再写数值）：</span>
+      </div>
+      <div class="row">
+        <label class="field"><span>长度 px</span><span class="row"><input type="number" id="length-low"> ～ <input type="number" id="length-high"></span></label>
+        <label class="field"><span>宽度 px</span><span class="row"><input type="number" id="width-low"> ～ <input type="number" id="width-high"></span></label>
+        <label class="field"><span>角度 °</span><span class="row"><input type="number" id="angle-low"> ～ <input type="number" id="angle-high"></span></label>
+      </div>
+    </div>
+
+    <details class="advanced"><summary>高级参数</summary>
+      <div class="row" style="margin-top:10px">
+        <label class="field"><span>推理步数</span><input type="number" id="steps" min="1" placeholder="默认"></label>
+        <label class="field b-only"><span>引导强度</span><input type="number" id="guidance" step="0.5" value="30"></label>
+        <label class="field b-only"><span>生成分辨率（512～1024）</span><input type="number" id="resolution" min="512" max="1024" step="64" value="768"></label>
+        <label class="field b-only"><span>最多尝试次数（1～10）</span><input type="number" id="max_attempts" min="1" max="10" value="3"></label>
+      </div>
+      <label class="field b-only" id="single-scene" style="margin-top:10px"><span>场景描述（追加在提示词后面；清空表示不加）</span><textarea id="scene"></textarea></label>
+    </details>
+  </section>
+  </div>
+  <aside class="panel plan">
+    <h2 data-icon="list-checks">任务概览</h2>
+    <dl>
+      <dt>缺陷类别</dt><dd id="plan-category"></dd>
+      <dt>生成方案</dt><dd id="plan-method"></dd>
+      <dt>参考底库</dt><dd id="plan-libraries"></dd>
+      <dt>可用底图</dt><dd id="plan-images"></dd>
+      <dt>单图缺陷数</dt><dd id="plan-defects"></dd>
+    </dl>
+    <div class="plan-total" aria-live="polite"><span>预计生成</span><strong id="plan-total">0 张</strong></div>
+    <p class="small muted" id="plan-hint"></p>
+    <button class="primary" id="confirm" data-icon="file-check" disabled>检查并确认</button>
+  </aside>
+  </div>
+</main>
+<script src="/static/common.js?v=10"></script>
+<script src="/static/defect-gallery.js?v=10"></script>
+<script src="/static/mix.js?v=10"></script>
+<script src="/static/new.js?v=10"></script>
+</body>
+</html>

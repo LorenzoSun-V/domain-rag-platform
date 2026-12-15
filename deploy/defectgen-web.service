@@ -1,0 +1,28 @@
+# systemd unit for the web service (PRD 9.1, acceptance 9). Copy to /etc/systemd/system/,
+# fill in the <...> parts, then: systemctl daemon-reload && systemctl enable --now defectgen-web
+#
+# KillMode=process: stopping or restarting the web service signals only the web service itself.
+# The model service it started runs in its own session and keeps generating; the restarted web
+# service finds it again through the database and /proc. Without this line systemd would kill
+# the whole control group, model service included.
+[Unit]
+Description=Defect image generation platform (web service)
+After=network.target
+
+[Service]
+User=<服务账号>
+Group=<团队组>
+UMask=0002
+WorkingDirectory=<仓库目录>
+Environment=DEFECTGEN_CONFIG=<配置文件路径>
+Environment=TMPDIR=<数据盘临时目录>
+# The model service always loads offline (PRD 8.2); webapp.service sets this for the process it
+# starts as well. The weights folder is model_dir in the configuration file.
+Environment=HF_HUB_OFFLINE=1
+ExecStart=<conda 环境>/bin/python -m webapp.app
+KillMode=process
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

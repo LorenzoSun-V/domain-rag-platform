@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>底库 · 工业缺陷图生成</title><link rel="stylesheet" href="/static/app.css?v=10"></head>
+<body>
+<main>
+  <a class="back" data-icon="arrow-left" href="/libraries">返回缺陷底库</a>
+  <div class="page-heading"><h1 id="title">底库详情</h1>
+    <a class="button primary" data-icon="plus" id="use-library" href="/new" hidden>用此底库新建任务</a></div>
+  <div class="panel" id="info"></div>
+  <div class="panel">
+    <div class="row">
+      <label class="field"><span>类别</span><select id="category"></select></label>
+      <label class="field"><span>最长边下限（px）</span><input type="number" id="min" min="0" placeholder="不限"></label>
+      <label class="field"><span>最长边上限（px）</span><input type="number" id="max" min="0" placeholder="不限"></label>
+      <span class="grow"></span><span id="count" class="muted"></span>
+    </div>
+    <div class="grid" id="grid" style="margin-top:12px"></div>
+    <p id="no-defects" class="empty" hidden>没有符合条件的缺陷</p>
+    <div class="row" style="margin-top:12px"><span class="grow"></span><button id="more">加载更多</button><span class="grow"></span></div>
+  </div>
+</main>
+<script src="/static/common.js?v=10"></script>
+<script src="/static/defect-gallery.js?v=10"></script>
+<script src="/static/library.js?v=10"></script>
+</body>
+</html>
